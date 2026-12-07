@@ -1,0 +1,57 @@
+# Base de datos SQLite local
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+database/los_fresnos.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Archivos subidos y respaldos locales
+uploads/
+uploads/comprobantes/
+uploads/backups/
+
+# Reportes temporales generados
+scratch/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+credentials*
+
+# Entornos virtuales de Python
+venv/
+.venv/
+env/
+ENV/
+.virtualenv/
+
+# Archivos temporales y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDEs, editores y sistema operativo
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

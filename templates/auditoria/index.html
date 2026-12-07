@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Registro de Auditoría{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Auditoría del Sistema</h2>
+    <span class="badge bg-danger py-2 px-3 rounded-pill fw-semibold"><i class="bi bi-shield-lock-fill"></i> Nivel Crítico</span>
+  </div>
+
+  <!-- Real-time search filter for audit logs -->
+  <div class="card shadow-sm mb-4 border border-light-subtle" style="background: var(--card-bg);">
+    <div class="card-body">
+      <div class="input-group">
+        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input type="text" id="auditSearchInput" class="form-control border-start-0 ps-0" placeholder="Buscar por usuario, rol, IP, acción...">
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive-custom">
+    <table class="table table-hover align-middle" id="auditTable">
+      <thead>
+        <tr>
+          <th>Fecha y Hora</th>
+          <th>Usuario</th>
+          <th>Rol</th>
+          <th>Dirección IP</th>
+          <th>Acción Realizada</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in logs %}
+          <tr>
+            <td class="fw-semibold">{{ l.fecha_hora.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+            <td class="fw-bold text-success">{{ l.usuario }}</td>
+            <td><span class="badge bg-light text-dark border">{{ l.rol }}</span></td>
+            <td><code class="text-secondary">{{ l.ip }}</code></td>
+            <td>{{ l.accion }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-center py-4 text-muted">No se registran logs de auditoría en el sistema.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Real-time table search filter for audit logs
+  const searchInput = document.getElementById('auditSearchInput');
+  const table = document.getElementById('auditTable');
+  const tbodyRows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+  if (searchInput) {
+    searchInput.addEventListener('keyup', function() {
+      const filter = searchInput.value.toLowerCase().trim();
+      for (let i = 0; i < tbodyRows.length; i++) {
+        const row = tbodyRows[i];
+        if (row.cells.length < 5) continue;
+        const datetime = row.cells[0].textContent.toLowerCase();
+        const user = row.cells[1].textContent.toLowerCase();
+        const role = row.cells[2].textContent.toLowerCase();
+        const ip = row.cells[3].textContent.toLowerCase();
+        const action = row.cells[4].textContent.toLowerCase();
+        
+        if (datetime.includes(filter) || user.includes(filter) || role.includes(filter) || ip.includes(filter) || action.includes(filter)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

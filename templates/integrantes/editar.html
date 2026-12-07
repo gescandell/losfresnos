@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Integrante - Lote {{ lote.numero_lote }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('routes.integrantes_index', lote_id=lote.id_lote) }}" class="btn btn-outline-success rounded-circle me-3" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Editar Integrante (Lote {{ lote.numero_lote }})</h2>
+  </div>
+
+  <div class="form-card">
+    <form method="POST" action="">
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        <label for="nombre" class="form-label small fw-semibold">Nombre</label>
+        {{ form.nombre(class="form-control", id="nombre") }}
+        {% for error in form.nombre.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        <label for="apellido" class="form-label small fw-semibold">Apellido</label>
+        {{ form.apellido(class="form-control", id="apellido") }}
+        {% for error in form.apellido.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="mb-4">
+        <label for="dni" class="form-label small fw-semibold">DNI</label>
+        {{ form.dni(class="form-control", id="dni") }}
+        {% for error in form.dni.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="d-grid gap-2">
+        {{ form.submit(class="btn btn-success py-2 fw-semibold") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Validar Expensas{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Validación de Comprobantes</h2>
+    <span class="badge bg-warning text-dark py-2 px-3 rounded-pill fw-semibold">Control de Caja</span>
+  </div>
+
+  <!-- Filters Card -->
+  <div class="card shadow-sm mb-4 border border-light-subtle" style="background: var(--card-bg);">
+    <div class="card-header bg-transparent py-3 border-bottom border-light-subtle">
+      <h6 class="fw-bold text-success mb-0"><i class="bi bi-funnel-fill me-2"></i>Filtros de Búsqueda</h6>
+    </div>
+    <div class="card-body">
+      <form method="GET" action="{{ url_for('routes.validar_comprobantes_index') }}" class="row g-3">
+        <div class="col-sm-6 col-md-3">
+          <label for="lote_id" class="form-label small fw-semibold">Lote</label>
+          <select name="lote_id" id="lote_id" class="form-select">
+            <option value="">-- Todos --</option>
+            {% for l in lotes %}
+              <option value="{{ l.id_lote }}" {% if request.args.get('lote_id')|int == l.id_lote %}selected{% endif %}>Lote {{ l.numero_lote }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+          <label for="propietario" class="form-label small fw-semibold">Propietario</label>
+          <input type="text" name="propietario" id="propietario" class="form-control" placeholder="Nombre..." value="{{ request.args.get('propietario', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-2">
+          <label for="mes" class="form-label small fw-semibold">Mes</label>
+          <select name="mes" id="mes" class="form-select">
+            <option value="">-- Todos --</option>
+            {% set meses = [(1, 'Enero'), (2, 'Febrero'), (3, 'Marzo'), (4, 'Abril'), (5, 'Mayo'), (6, 'Junio'), (7, 'Julio'), (8, 'Agosto'), (9, 'Septiembre'), (10, 'Octubre'), (11, 'Noviembre'), (12, 'Diciembre')] %}
+            {% for m_id, m_name in meses %}
+              <option value="{{ m_id }}" {% if request.args.get('mes')|int == m_id %}selected{% endif %}>{{ m_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-sm-6 col-md-2">
+          <label for="anio" class="form-label small fw-semibold">Año</label>
+          <input type="number" name="anio" id="anio" class="form-control" placeholder="Ej. 2026" value="{{ request.args.get('anio', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-2">
+          <label for="estado" class="form-label small fw-semibold">Estado</label>
+          <select name="estado" id="estado" class="form-select">
+            <option value="">-- Todos --</option>
+            <option value="Pendiente de Validación" {% if request.args.get('estado') == 'Pendiente de Validación' %}selected{% endif %}>Pendiente</option>
+            <option value="Aprobado" {% if request.args.get('estado') == 'Aprobado' %}selected{% endif %}>Aprobado</option>
+            <option value="Rechazado" {% if request.args.get('estado') == 'Rechazado' %}selected{% endif %}>Rechazado</option>
+          </select>
+        </div>
+
+        <div class="col-12 text-end d-flex gap-2 justify-content-end mt-4">
+          <a href="{{ url_for('routes.validar_comprobantes_index') }}" class="btn btn-light border btn-sm text-dark">
+            Limpiar Filtros
+          </a>
+          <button type="submit" class="btn btn-success btn-sm px-4">
+            <i class="bi bi-search me-1"></i> Filtrar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table list of submitted receipts -->
+  <div class="table-responsive-custom">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Lote / Propietario</th>
+          <th>Período</th>
+          <th>Fecha de Pago</th>
+          <th>Importe</th>
+          <th>Comprobante</th>
+          <th>Estado</th>
+          <th class="text-end" style="min-width: 180px;">Validación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set meses_nombres = {1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio', 7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre'} %}
+        {% for c in comprobantes %}
+          <tr>
+            <td>
+              <div class="fw-bold text-success">Lote {{ c.lote.numero_lote }}</div>
+              <small class="text-muted">{{ c.lote.propietario }}</small>
+            </td>
+            <td>{{ meses_nombres[c.mes_abonado] }} {{ c.anio_abonado }}</td>
+            <td>{{ c.fecha_pago.strftime('%d/%m/%Y') }}</td>
+            <td class="fw-bold">$ {{ "{:,.2f}".format(c.importe) }}</td>
+            <td>
+              <a href="{{ url_for('routes.ver_comprobante', filename=c.archivo) }}" target="_blank" class="btn btn-outline-success btn-sm px-2 py-1">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Ver Comprobante
+              </a>
+            </td>
+            <td>
+              {% if c.estado == 'Aprobado' %}
+                <span class="badge bg-success-subtle text-success badge-status">Aprobado</span>
+              {% elif c.estado == 'Rechazado' %}
+                <span class="badge bg-danger-subtle text-danger badge-status">Rechazado</span>
+              {% else %}
+                <span class="badge bg-warning-subtle text-warning badge-status">Pendiente</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if c.estado == 'Pendiente de Validación' %}
+                <!-- Approve Trigger -->
+                <button type="button" class="btn btn-success btn-sm me-1" data-bs-toggle="modal" data-bs-target="#approveModal{{ c.id_comprobante }}" title="Aprobar Pago">
+                  <i class="bi bi-check-lg"></i> Aprobar
+                </button>
+                <!-- Reject Trigger -->
+                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal{{ c.id_comprobante }}" title="Rechazar Pago">
+                  <i class="bi bi-x-lg"></i> Rechazar
+                </button>
+
+                <!-- APPROVE MODAL -->
+                <div class="modal fade" id="approveModal{{ c.id_comprobante }}" tabindex="-1" aria-labelledby="approveModalLabel{{ c.id_comprobante }}" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                      <div class="modal-header border-bottom-0">
+                        <h5 class="modal-title fw-bold text-success" id="approveModalLabel{{ c.id_comprobante }}">Aprobar Comprobante</h5>
+                        <button type="button" class="btn-close" data-bs-shadow="none" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <form action="{{ url_for('routes.validar_comprobante_action', id=c.id_comprobante, action='aprobar') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <div class="modal-body text-start">
+                          <p>¿Está seguro de aprobar el comprobante por <strong>$ {{ "{:,.2f}".format(c.importe) }}</strong> para el <strong>Lote {{ c.lote.numero_lote }}</strong>?</p>
+                          <div class="mb-3">
+                            <label for="obs_approve{{ c.id_comprobante }}" class="form-label small fw-semibold">Observaciones (Opcional)</label>
+                            <textarea class="form-control" name="observaciones" id="obs_approve{{ c.id_comprobante }}" rows="3" placeholder="Comentarios de aprobación..."></textarea>
+                          </div>
+                        </div>
+                        <div class="modal-footer border-top-0">
+                          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                          <button type="submit" class="btn btn-success px-4">Confirmar Aprobación</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- REJECT MODAL -->
+                <div class="modal fade" id="rejectModal{{ c.id_comprobante }}" tabindex="-1" aria-labelledby="rejectModalLabel{{ c.id_comprobante }}" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                      <div class="modal-header border-bottom-0">
+                        <h5 class="modal-title fw-bold text-danger" id="rejectModalLabel{{ c.id_comprobante }}">Rechazar Comprobante</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <form action="{{ url_for('routes.validar_comprobante_action', id=c.id_comprobante, action='rechazar') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <div class="modal-body text-start">
+                          <p>¿Está seguro de rechazar el comprobante por <strong>$ {{ "{:,.2f}".format(c.importe) }}</strong> para el <strong>Lote {{ c.lote.numero_lote }}</strong>?</p>
+                          <div class="mb-3">
+                            <label for="obs_reject{{ c.id_comprobante }}" class="form-label small fw-semibold text-danger">Motivo del Rechazo (Obligatorio)</label>
+                            <textarea class="form-control" name="observaciones" id="obs_reject{{ c.id_comprobante }}" rows="3" placeholder="Explique la razón del rechazo..." required></textarea>
+                          </div>
+                        </div>
+                        <div class="modal-footer border-top-0">
+                          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                          <button type="submit" class="btn btn-danger px-4">Confirmar Rechazo</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+              {% else %}
+                <div class="small text-muted text-start" style="font-size: 0.75rem;">
+                  <strong>Validó:</strong> {{ c.usuario_validacion }} <br>
+                  <strong>Fecha:</strong> {{ c.fecha_validacion.strftime('%d/%m/%Y %H:%M') if c.fecha_validacion else 'N/A' }} <br>
+                  <strong>Detalles:</strong> {{ c.observaciones or 'N/A' }}
+                </div>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-4 text-muted">No se encontraron comprobantes pendientes de validación.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

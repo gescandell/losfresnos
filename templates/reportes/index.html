@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes Administrativos{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Reportes del Barrio</h2>
+    <span class="badge bg-success py-2 px-3 rounded-pill fw-semibold"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</span>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border border-light-subtle" style="background: var(--card-bg);">
+        <div class="card-header bg-transparent border-bottom border-light-subtle py-3">
+          <h5 class="fw-bold text-success mb-0"><i class="bi bi-gear-fill me-2"></i>Configuración de Reporte</h5>
+        </div>
+        <div class="card-body p-4">
+          
+          <form id="reportForm" action="" method="GET" onsubmit="return handleReportDownload(event);">
+            <!-- Report Type -->
+            <div class="mb-4">
+              <label for="tipo_reporte" class="form-label small fw-semibold">Tipo de Reporte</label>
+              <select name="tipo" id="tipo_reporte" class="form-select py-2">
+                <option value="visitas_periodo">Visitas por Período</option>
+                <option value="visitas_lote">Visitas por Lote</option>
+                <option value="visitas_activas">Visitas Activas (Dentro del Barrio)</option>
+                <option value="vehiculos_ingresados">Vehículos Ingresados</option>
+                <option value="pagos_periodo">Pagos de Expensas por Período</option>
+                <option value="lotes_deudores">Lotes Deudores (Mora)</option>
+                <option value="lotes_al_dia">Lotes al Día</option>
+              </select>
+            </div>
+
+            <!-- Dynamic Lote Selector -->
+            <div id="loteGroup" class="mb-4 d-none">
+              <label for="lote_id" class="form-label small fw-semibold">Seleccionar Lote</label>
+              <select name="lote_id" id="lote_id" class="form-select py-2">
+                <option value="">-- Todos --</option>
+                {% for l in lotes %}
+                  <option value="{{ l.id_lote }}">Lote {{ l.numero_lote }} ({{ l.propietario }})</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Dynamic Date Range inputs -->
+            <div id="dateGroup" class="row mb-4">
+              <div class="col-md-6 mb-3 mb-md-0">
+                <label for="fecha_desde" class="form-label small fw-semibold">Fecha Desde</label>
+                <input type="date" name="fecha_desde" id="fecha_desde" class="form-control py-2">
+              </div>
+              <div class="col-md-6">
+                <label for="fecha_hasta" class="form-label small fw-semibold">Fecha Hasta</label>
+                <input type="date" name="fecha_hasta" id="fecha_hasta" class="form-control py-2">
+              </div>
+            </div>
+
+            <!-- Formato (PDF / Excel) -->
+            <div class="mb-4">
+              <label class="form-label small fw-semibold d-block">Formato de Salida</label>
+              <div class="form-check form-check-inline me-4">
+                <input class="form-check-input" type="radio" name="formato" id="fmt_pdf" value="pdf" checked>
+                <label class="form-check-label fw-medium text-color" for="fmt_pdf">
+                  <i class="bi bi-file-earmark-pdf-fill text-danger me-1 fs-5"></i> PDF
+                </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="formato" id="fmt_excel" value="excel">
+                <label class="form-check-label fw-medium text-color" for="fmt_excel">
+                  <i class="bi bi-file-earmark-excel-fill text-success me-1 fs-5"></i> Excel
+                </label>
+              </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="d-grid mt-4">
+              <button type="submit" class="btn btn-success py-2 fw-semibold">
+                <i class="bi bi-cloud-arrow-down-fill me-1"></i> Generar y Descargar Reporte
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const tipoReporte = document.getElementById('tipo_reporte');
+  const loteGroup = document.getElementById('loteGroup');
+  const dateGroup = document.getElementById('dateGroup');
+
+  function updateDynamicInputs() {
+    const val = tipoReporte.value;
+    
+    // Default visibility toggling
+    if (val === 'visitas_lote') {
+      loteGroup.classList.remove('d-none');
+      dateGroup.classList.add('d-none');
+    } else if (val === 'visitas_periodo' || val === 'pagos_periodo') {
+      loteGroup.classList.add('d-none');
+      dateGroup.classList.remove('d-none');
+    } else {
+      loteGroup.classList.add('d-none');
+      dateGroup.classList.add('d-none');
+    }
+  }
+
+  if (tipoReporte) {
+    tipoReporte.addEventListener('change', updateDynamicInputs);
+    // run on init
+    updateDynamicInputs();
+  }
+
+  function handleReportDownload(e) {
+    e.preventDefault();
+    const tipo = tipoReporte.value;
+    const formatNode = document.querySelector('input[name="formato"]:checked');
+    const formato = formatNode ? formatNode.value : 'pdf';
+    
+    // Construct query parameters
+    const params = new URLSearchParams();
+    
+    if (tipo === 'visitas_lote') {
+      const loteVal = document.getElementById('lote_id').value;
+      if (loteVal) params.append('lote_id', loteVal);
+    } else if (tipo === 'visitas_periodo' || tipo === 'pagos_periodo') {
+      const desdeVal = document.getElementById('fecha_desde').value;
+      const hastaVal = document.getElementById('fecha_hasta').value;
+      if (desdeVal) params.append('fecha_desde', desdeVal);
+      if (hastaVal) params.append('fecha_hasta', hastaVal);
+    }
+
+    // Build final download URL
+    let downloadUrl = `{{ url_for('routes.reportes_index') }}/descargar/${tipo}/${formato}`;
+    const queryString = params.toString();
+    if (queryString) {
+      downloadUrl += '?' + queryString;
+    }
+
+    // Redirect user to download file
+    window.location.href = downloadUrl;
+    return false;
+  }
+</script>
+{% endblock %}

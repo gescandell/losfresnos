@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Usuario{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('routes.usuarios_index') }}" class="btn btn-outline-success rounded-circle me-3" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Editar Usuario</h2>
+  </div>
+
+  <div class="form-card">
+    <div class="alert alert-info py-2 small mb-4" role="alert">
+      <i class="bi bi-info-circle-fill me-1"></i> Editando perfil de: <strong>{{ user.usuario }}</strong>
+    </div>
+
+    <form method="POST" action="">
+      {{ form.hidden_tag() }}
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="nombre" class="form-label small fw-semibold">Nombre</label>
+          {{ form.nombre(class="form-control", id="nombre") }}
+          {% for error in form.nombre.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label for="apellido" class="form-label small fw-semibold">Apellido</label>
+          {{ form.apellido(class="form-control", id="apellido") }}
+          {% for error in form.apellido.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="usuario" class="form-label small fw-semibold">Nombre de Usuario (Username)</label>
+        {{ form.usuario(class="form-control", id="usuario") }}
+        {% for error in form.usuario.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label small fw-semibold">Cambiar Contraseña (Opcional)</label>
+        {{ form.password(class="form-control", id="password", placeholder="Dejar en blanco para conservar actual") }}
+        <small class="text-muted d-block mt-1">Si ingresa una nueva contraseña, se obligará al usuario a cambiarla en su próximo inicio de sesión.</small>
+        {% for error in form.password.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="rol" class="form-label small fw-semibold">Rol de Usuario</label>
+          {{ form.rol(class="form-select", id="rol") }}
+          {% for error in form.rol.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label for="lote_id" class="form-label small fw-semibold">Asociar Lote</label>
+          {{ form.lote_id(class="form-select", id="lote_id") }}
+          {% for error in form.lote_id.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-4 form-check form-switch mt-2">
+        {{ form.activo(class="form-check-input", type="checkbox", role="switch", id="activo") }}
+        <label class="form-check-label small fw-semibold" for="activo">Usuario Activo</label>
+        {% for error in form.activo.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="d-grid gap-2">
+        {{ form.submit(class="btn btn-success py-2 fw-semibold") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

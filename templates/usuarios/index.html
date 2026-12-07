@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Usuarios{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Gestión de Usuarios</h2>
+    <a href="{{ url_for('routes.usuarios_crear') }}" class="btn btn-success rounded-pill fw-semibold">
+      <i class="bi bi-person-plus-fill me-1"></i> Crear Usuario
+    </a>
+  </div>
+
+  <!-- Real-time search filter -->
+  <div class="card shadow-sm mb-4 border border-light-subtle" style="background: var(--card-bg);">
+    <div class="card-body">
+      <div class="input-group">
+        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input type="text" id="userSearchInput" class="form-control border-start-0 ps-0" placeholder="Buscar usuario por nombre, apellido, rol, lote...">
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive-custom">
+    <table class="table table-hover align-middle" id="usuariosTable">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Nombre y Apellido</th>
+          <th>Rol</th>
+          <th>Lote Asociado</th>
+          <th>Estado</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+          <tr>
+            <td>
+              <div class="fw-bold">{{ u.usuario }}</div>
+              {% if u.primer_acceso %}
+                <span class="badge bg-warning text-dark small" style="font-size: 0.65rem;">Clave Temporal</span>
+              {% endif %}
+            </td>
+            <td>{{ u.nombre }} {{ u.apellido }}</td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ u.rol }}</span>
+            </td>
+            <td>
+              {% if u.lote %}
+                <span class="text-success fw-semibold">Lote {{ u.lote.numero_lote }}</span>
+              {% else %}
+                <span class="text-muted small">Ninguno</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.activo %}
+                <span class="badge bg-success-subtle text-success badge-status">Activo</span>
+              {% else %}
+                <span class="badge bg-danger-subtle text-danger badge-status">Inactivo</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{{ url_for('routes.usuarios_editar', id=u.id_usuario) }}" class="btn btn-outline-primary btn-sm me-1" title="Editar">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              {% if current_user.id_usuario != u.id_usuario %}
+                <form action="{{ url_for('routes.usuarios_eliminar', id=u.id_usuario) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Está seguro de que desea eliminar permanentemente al usuario {{ u.usuario }}?');">
+                  <!-- CSRF Token protection -->
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">No se encontraron usuarios en el sistema.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Real-time table search filter
+  const searchInput = document.getElementById('userSearchInput');
+  const table = document.getElementById('usuariosTable');
+  const tbodyRows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+  if (searchInput) {
+    searchInput.addEventListener('keyup', function() {
+      const filter = searchInput.value.toLowerCase().trim();
+      for (let i = 0; i < tbodyRows.length; i++) {
+        const row = tbodyRows[i];
+        if (row.cells.length < 5) continue; // skip empty list placeholder row
+        const username = row.cells[0].textContent.toLowerCase();
+        const fullName = row.cells[1].textContent.toLowerCase();
+        const role = row.cells[2].textContent.toLowerCase();
+        const lote = row.cells[3].textContent.toLowerCase();
+        
+        if (username.includes(filter) || fullName.includes(filter) || role.includes(filter) || lote.includes(filter)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

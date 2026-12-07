@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Cargar Comprobante{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('routes.comprobantes_propietario') }}" class="btn btn-outline-success rounded-circle me-3" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Cargar Comprobante de Pago</h2>
+  </div>
+
+  <div class="form-card">
+    <div class="alert alert-info py-2 small mb-4" role="alert">
+      <i class="bi bi-info-circle-fill me-1"></i> Subiendo comprobante para el <strong>Lote {{ lote.numero_lote }}</strong>
+    </div>
+
+    <!-- multipart form encoding is critical for file uploads -->
+    <form method="POST" action="" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="mes_abonado" class="form-label small fw-semibold">Mes Abonado</label>
+          {{ form.mes_abonado(class="form-select", id="mes_abonado") }}
+          {% for error in form.mes_abonado.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label for="anio_abonado" class="form-label small fw-semibold">Año Abonado</label>
+          {{ form.anio_abonado(class="form-control", id="anio_abonado", type="number", placeholder="Ej. 2026") }}
+          {% for error in form.anio_abonado.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="fecha_pago" class="form-label small fw-semibold">Fecha de Pago</label>
+          {{ form.fecha_pago(class="form-control", id="fecha_pago", type="date") }}
+          {% for error in form.fecha_pago.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label for="importe" class="form-label small fw-semibold">Importe ($)</label>
+          {{ form.importe(class="form-control", id="importe", type="number", step="0.01", placeholder="0.00") }}
+          {% for error in form.importe.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="archivo" class="form-label small fw-semibold">Archivo Comprobante (PDF, PNG, JPG, JPEG)</label>
+        {{ form.archivo(class="form-control", id="archivo") }}
+        <small class="text-muted d-block mt-1">Límite de tamaño: 16 MB.</small>
+        {% for error in form.archivo.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="d-grid gap-2">
+        {{ form.submit(class="btn btn-success py-2 fw-semibold") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

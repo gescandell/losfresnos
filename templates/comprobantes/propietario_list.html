@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Expensas{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="fw-bold mb-0">Historial de Expensas</h2>
+      <small class="text-muted">Lote {{ lote.numero_lote }} - Propietario: {{ lote.propietario }}</small>
+    </div>
+    <a href="{{ url_for('routes.comprobantes_cargar') }}" class="btn btn-success rounded-pill fw-semibold">
+      <i class="bi bi-cloud-upload-fill me-1"></i> Cargar Pago
+    </a>
+  </div>
+
+  <div class="table-responsive-custom">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Período</th>
+          <th>Importe</th>
+          <th>Fecha de Pago</th>
+          <th>Fecha Carga</th>
+          <th>Comprobante</th>
+          <th>Estado de Validación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set meses_nombres = {1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio', 7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre'} %}
+        
+        {% for c in comprobantes %}
+          <tr>
+            <td class="fw-bold">{{ meses_nombres[c.mes_abonado] }} {{ c.anio_abonado }}</td>
+            <td class="text-success fw-semibold">$ {{ "{:,.2f}".format(c.importe) }}</td>
+            <td>{{ c.fecha_pago.strftime('%d/%m/%Y') }}</td>
+            <td><small class="text-muted">{{ c.fecha_carga.strftime('%d/%m/%Y %H:%M') }}</small></td>
+            <td>
+              <a href="{{ url_for('routes.ver_comprobante', filename=c.archivo) }}" target="_blank" class="btn btn-link btn-sm text-success p-0 fw-semibold">
+                <i class="bi bi-file-earmark-arrow-down-fill me-1 fs-6"></i> Ver Archivo
+              </a>
+            </td>
+            <td>
+              {% if c.estado == 'Aprobado' %}
+                <div>
+                  <span class="badge bg-success-subtle text-success badge-status mb-1">PAGO APROBADO</span>
+                  <div class="small text-muted" style="font-size: 0.75rem;">
+                    <strong>Validó:</strong> {{ c.usuario_validacion }} <br>
+                    <strong>Fecha:</strong> {{ c.fecha_validacion.strftime('%d/%m/%Y %H:%M') if c.fecha_validacion else 'N/A' }} <br>
+                    {% if c.observaciones %}
+                      <strong>Obs:</strong> {{ c.observaciones }}
+                    {% endif %}
+                  </div>
+                </div>
+              {% elif c.estado == 'Rechazado' %}
+                <div>
+                  <span class="badge bg-danger-subtle text-danger badge-status mb-1">PAGO RECHAZADO</span>
+                  <div class="small text-muted" style="font-size: 0.75rem;">
+                    <strong>Fecha:</strong> {{ c.fecha_validacion.strftime('%d/%m/%Y %H:%M') if c.fecha_validacion else 'N/A' }} <br>
+                    <strong class="text-danger">Motivo:</strong> {{ c.observaciones }}
+                  </div>
+                </div>
+              {% else %}
+                <div>
+                  <span class="badge bg-warning-subtle text-warning badge-status mb-1">Pendiente de Validación</span>
+                  <div class="small text-muted" style="font-size: 0.75rem;">
+                    En espera de revisión por el Encargado.
+                  </div>
+                </div>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">No se registran comprobantes de pago subidos para este lote.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

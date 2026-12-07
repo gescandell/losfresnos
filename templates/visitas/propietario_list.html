@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Visitas{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="fw-bold mb-0">Gestión de Visitas</h2>
+      {% if current_user.rol == 'Usuario del Lote' %}
+        <small class="text-muted">Lote {{ lote.numero_lote }} - Propietario: {{ lote.propietario }}</small>
+      {% endif %}
+    </div>
+    
+    {% if current_user.rol == 'Usuario del Lote' %}
+      {% if lote.estado_expensa == 'Al día' %}
+        <a href="{{ url_for('routes.visitas_nueva') }}" class="btn btn-success rounded-pill fw-semibold">
+          <i class="bi bi-person-plus-fill me-1"></i> Autorizar Visita
+        </a>
+      {% else %}
+        <button class="btn btn-outline-secondary rounded-pill fw-semibold" disabled title="Deshabilitado por deuda de expensas">
+          <i class="bi bi-person-plus-fill me-1"></i> Autorizar Visita (Bloqueado)
+        </button>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {% if current_user.rol == 'Usuario del Lote' and lote.estado_expensa != 'Al día' %}
+    <div class="alert alert-danger shadow-sm mb-4" role="alert">
+      <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+      Su lote registra deuda de expensas. La carga de nuevas visitas se encuentra deshabilitada hasta regularizar la situación y obtener la validación correspondiente. Las visitas que fueron registradas con anterioridad siguen vigentes.
+    </div>
+  {% endif %}
+
+  <div class="table-responsive-custom">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Visitante (DNI)</th>
+          <th>Fecha Programada</th>
+          <th>Vehículo Autorizado</th>
+          <th>Estado</th>
+          <th>Movimientos (Ingreso / Salida)</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set meses_nombres = {1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio', 7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre'} %}
+        
+        {% for v in visitas %}
+          <tr>
+            <td>
+              <div class="fw-bold text-success">{{ v.apellido }}, {{ v.nombre }}</div>
+              <small class="text-muted">DNI: {{ v.dni }}</small>
+              {% if v.observaciones %}
+                <div class="small text-muted italic mt-1" style="font-size: 0.8rem; font-style: italic;">
+                  "{{ v.observaciones }}"
+                </div>
+              {% endif %}
+            </td>
+            <td>{{ v.fecha_programada.strftime('%d/%m/%Y') }}</td>
+            <td>
+              {% if v.vehiculo %}
+                <div>
+                  <span class="badge bg-light text-dark border">{{ v.vehiculo.patente }}</span>
+                  <div class="small text-muted" style="font-size: 0.75rem;">{{ v.vehiculo.marca }} {{ v.vehiculo.modelo }}</div>
+                </div>
+              {% else %}
+                <span class="text-muted small">Sin vehículo</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if v.estado == 'Dentro del Barrio' %}
+                <span class="badge bg-success-subtle text-success badge-status"><i class="bi bi-house-door-fill me-1"></i> Adentro</span>
+              {% elif v.estado == 'Finalizada' %}
+                <span class="badge bg-secondary-subtle text-secondary badge-status"><i class="bi bi-check-circle-fill me-1"></i> Finalizada</span>
+              {% else %}
+                <span class="badge bg-warning-subtle text-warning badge-status"><i class="bi bi-clock-fill me-1"></i> Pendiente</span>
+              {% endif %}
+            </td>
+            <td>
+              {% for m in v.movimientos %}
+                <div class="small" style="font-size: 0.75rem;">
+                  <span class="text-success"><i class="bi bi-box-arrow-in-right"></i> {{ m.fecha_hora_ingreso.strftime('%d/%m/%Y %H:%M') if m.fecha_hora_ingreso else 'N/A' }}</span>
+                  <br>
+                  <span class="text-danger"><i class="bi bi-box-arrow-left"></i> {{ m.fecha_hora_salida.strftime('%d/%m/%Y %H:%M') if m.fecha_hora_salida else 'N/A' }}</span>
+                </div>
+              {% else %}
+                <span class="text-muted small">Sin registros</span>
+              {% endfor %}
+            </td>
+            <td class="text-end">
+              {% if v.estado == 'Pendiente' %}
+                <form action="{{ url_for('routes.visitas_eliminar', id=v.id_visita) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Está seguro de que desea cancelar y eliminar esta visita programada?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-outline-danger btn-sm" title="Cancelar Visita">
+                    <i class="bi bi-trash-fill"></i> Cancelar
+                  </button>
+                </form>
+              {% else %}
+                <span class="text-muted small">-</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">No se registran visitas programadas o históricas.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

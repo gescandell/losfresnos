@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Encargado{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Gestión de Expensas</h2>
+    <span class="badge bg-success py-2 px-3 rounded-pill">Encargado de Cuentas</span>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-4 col-xl-4">
+      <div class="stats-card success">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Total Recaudado</div>
+            <div class="card-value text-success">$ {{ "{:,.2f}".format(stats.total_recaudado) }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-piggy-bank-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4 col-xl-4">
+      <div class="stats-card warning">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Comprobantes Pendientes</div>
+            <div class="card-value text-warning">{{ stats.comprobantes_pendientes }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4 col-xl-4">
+      <div class="stats-card primary">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Comprobantes Aprobados</div>
+            <div class="card-value">{{ stats.comprobantes_aprobados }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-check-all"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4 col-xl-4">
+      <div class="stats-card danger">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Comprobantes Rechazados</div>
+            <div class="card-value text-danger">{{ stats.comprobantes_rechazados }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-x-circle-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4 col-xl-4">
+      <div class="stats-card success">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Lotes al Día</div>
+            <div class="card-value">{{ stats.lotes_al_dia }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-houses-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4 col-xl-4">
+      <div class="stats-card danger">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Lotes Deudores</div>
+            <div class="card-value text-danger">{{ stats.lotes_deudores }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-exclamation-octagon-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Block -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card shadow-sm border border-light-subtle h-100" style="background: var(--card-bg);">
+        <div class="card-header border-bottom border-light-subtle bg-transparent py-3">
+          <h5 class="fw-bold mb-0 text-success"><i class="bi bi-bar-chart-fill me-2"></i>Estado de Comprobantes</h5>
+        </div>
+        <div class="card-body d-flex align-items-center justify-content-center" style="min-height: 300px;">
+          <div style="width: 100%; height: 250px;">
+            <canvas id="comprobantesChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card shadow-sm border border-light-subtle h-100" style="background: var(--card-bg);">
+        <div class="card-header border-bottom border-light-subtle bg-transparent py-3">
+          <h5 class="fw-bold mb-0 text-success"><i class="bi bi-check-circle-fill me-2"></i>Tareas Pendientes</h5>
+        </div>
+        <div class="card-body">
+          <p class="text-muted">Como encargado de control de expensas, puedes realizar las siguientes tareas:</p>
+          <div class="list-group list-group-flush">
+            <a href="{{ url_for('routes.validar_comprobantes_index') }}" class="list-group-item list-group-item-action bg-transparent text-color border-light-subtle py-3 d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-receipt me-2 text-warning"></i> Validar comprobantes cargados por propietarios
+              </div>
+              {% if stats.comprobantes_pendientes > 0 %}
+                <span class="badge bg-warning text-dark rounded-pill">{{ stats.comprobantes_pendientes }} pendientes</span>
+              {% endif %}
+            </a>
+            <a href="{{ url_for('routes.reportes_index') }}" class="list-group-item list-group-item-action bg-transparent text-color border-light-subtle py-3">
+              <i class="bi bi-file-earmark-pdf-fill me-2 text-danger"></i> Exportar reportes en formatos PDF y Excel
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Comprobantes Chart
+  const compCtx = document.getElementById('comprobantesChart').getContext('2d');
+  new Chart(compCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Aprobados', 'Pendientes', 'Rechazados'],
+      datasets: [{
+        label: 'Cantidad',
+        data: [{{ stats.comprobantes_aprobados }}, {{ stats.comprobantes_pendientes }}, {{ stats.comprobantes_rechazados }}],
+        backgroundColor: ['#198754', '#ffc107', '#dc3545'],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { color: 'gray' },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        },
+        x: {
+          ticks: { color: 'gray' },
+          grid: { display: false }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+</script>
+{% endblock %}

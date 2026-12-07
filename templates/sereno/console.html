@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Control de Guardia{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Control Operativo de Seguridad</h2>
+    <span class="badge bg-danger py-2 px-3 rounded-pill fw-semibold"><i class="bi bi-shield-fill-check me-1"></i> Guardia Activa</span>
+  </div>
+
+  <!-- Filters Card -->
+  <div class="card shadow-sm mb-4 border border-light-subtle" style="background: var(--card-bg);">
+    <div class="card-header bg-transparent py-3 border-bottom border-light-subtle">
+      <h6 class="fw-bold text-success mb-0"><i class="bi bi-funnel-fill me-2"></i>Filtros de Control de Accesos</h6>
+    </div>
+    <div class="card-body">
+      <form method="GET" action="{{ url_for('routes.sereno_console') }}" class="row g-3">
+        <div class="col-sm-6 col-md-3">
+          <label for="fecha_desde" class="form-label small fw-semibold">Fecha Desde</label>
+          <input type="date" name="fecha_desde" id="fecha_desde" class="form-control" value="{{ request.args.get('fecha_desde', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+          <label for="fecha_hasta" class="form-label small fw-semibold">Fecha Hasta</label>
+          <input type="date" name="fecha_hasta" id="fecha_hasta" class="form-control" value="{{ request.args.get('fecha_hasta', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-2">
+          <label for="numero_lote" class="form-label small fw-semibold">Lote</label>
+          <input type="text" name="numero_lote" id="numero_lote" class="form-control" placeholder="Ej. 101" value="{{ request.args.get('numero_lote', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-2">
+          <label for="dni" class="form-label small fw-semibold">DNI</label>
+          <input type="text" name="dni" id="dni" class="form-control" placeholder="Sin puntos..." value="{{ request.args.get('dni', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-2">
+          <label for="patente" class="form-label small fw-semibold">Patente</label>
+          <input type="text" name="patente" id="patente" class="form-control" placeholder="ABC123 o AB123CD" value="{{ request.args.get('patente', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-4">
+          <label for="nombre" class="form-label small fw-semibold">Nombre Visitante</label>
+          <input type="text" name="nombre" id="nombre" class="form-control" placeholder="Nombre..." value="{{ request.args.get('nombre', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-4">
+          <label for="apellido" class="form-label small fw-semibold">Apellido Visitante</label>
+          <input type="text" name="apellido" id="apellido" class="form-control" placeholder="Apellido..." value="{{ request.args.get('apellido', '') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-4">
+          <label for="estado" class="form-label small fw-semibold">Estado</label>
+          <select name="estado" id="estado" class="form-select">
+            <option value="" {% if not request.args.get('estado') %}selected{% endif %}>-- Activos (Pendiente + Adentro) --</option>
+            <option value="Pendiente" {% if request.args.get('estado') == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+            <option value="Dentro del Barrio" {% if request.args.get('estado') == 'Dentro del Barrio' %}selected{% endif %}>Dentro del Barrio</option>
+            <option value="Finalizada" {% if request.args.get('estado') == 'Finalizada' %}selected{% endif %}>Finalizada</option>
+          </select>
+        </div>
+
+        <div class="col-12 text-end d-flex gap-2 justify-content-end mt-4">
+          <a href="{{ url_for('routes.sereno_console') }}" class="btn btn-light border btn-sm text-dark">
+            Limpiar Filtros
+          </a>
+          <button type="submit" class="btn btn-success btn-sm px-4">
+            <i class="bi bi-search me-1"></i> Buscar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table list of visitors -->
+  <div class="table-responsive-custom">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Lote / Propietario</th>
+          <th>Visitante (DNI)</th>
+          <th>Fecha Programada</th>
+          <th>Vehículo (Patente)</th>
+          <th>Estado</th>
+          <th class="text-end" style="min-width: 150px;">Control Acceso</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in visitas %}
+          <tr>
+            <td>
+              <div class="fw-bold">Lote {{ v.lote.numero_lote }}</div>
+              <small class="text-muted">{{ v.lote.propietario }}</small>
+            </td>
+            <td>
+              <div class="fw-bold text-success">{{ v.apellido }}, {{ v.nombre }}</div>
+              <small class="text-muted">DNI: {{ v.dni }}</small>
+              {% if v.observaciones %}
+                <div class="small text-muted italic" style="font-size: 0.75rem;">Obs: "{{ v.observaciones }}"</div>
+              {% endif %}
+            </td>
+            <td>{{ v.fecha_programada.strftime('%d/%m/%Y') }}</td>
+            <td>
+              {% if v.vehiculo %}
+                <div>
+                  <span class="badge bg-light text-dark border">{{ v.vehiculo.patente }}</span>
+                  <div class="small text-muted" style="font-size: 0.75rem;">{{ v.vehiculo.marca }} {{ v.vehiculo.modelo }}</div>
+                </div>
+              {% else %}
+                <span class="text-muted small">Peatonal</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if v.estado == 'Dentro del Barrio' %}
+                <span class="badge bg-success-subtle text-success badge-status"><i class="bi bi-house-door-fill me-1"></i> Dentro del Barrio</span>
+              {% elif v.estado == 'Finalizada' %}
+                <span class="badge bg-secondary-subtle text-secondary badge-status"><i class="bi bi-check-circle-fill me-1"></i> Finalizada</span>
+              {% else %}
+                <span class="badge bg-warning-subtle text-warning badge-status"><i class="bi bi-clock-fill me-1"></i> Pendiente</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if v.estado == 'Pendiente' %}
+                <!-- Entry Form -->
+                <form action="{{ url_for('routes.sereno_ingreso', id=v.id_visita) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Registrar ingreso de {{ v.nombre }} {{ v.apellido }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> INGRESAR
+                  </button>
+                </form>
+              {% elif v.estado == 'Dentro del Barrio' %}
+                <!-- Exit Form -->
+                <form action="{{ url_for('routes.sereno_egreso', id=v.id_visita) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Registrar salida y dar por finalizada la visita de {{ v.nombre }} {{ v.apellido }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold">
+                    <i class="bi bi-box-arrow-left me-1"></i> SALIR
+                  </button>
+                </form>
+              {% else %}
+                {% for m in v.movimientos %}
+                  <div class="small text-start text-muted" style="font-size: 0.75rem;">
+                    <strong>E:</strong> {{ m.fecha_hora_ingreso.strftime('%d/%m/%Y %H:%M') if m.fecha_hora_ingreso else 'N/A' }} <br>
+                    <strong>S:</strong> {{ m.fecha_hora_salida.strftime('%d/%m/%Y %H:%M') if m.fecha_hora_salida else 'N/A' }}
+                  </div>
+                {% else %}
+                  <span class="text-muted small">Finalizada sin registro</span>
+                {% endfor %}
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">No se encontraron visitas activas para los criterios ingresados.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

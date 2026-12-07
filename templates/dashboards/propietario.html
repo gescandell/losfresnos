@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Propietario{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Mi Lote {% if lote %}{{ lote.numero_lote }}{% endif %}</h2>
+    
+    {% if stats.estado_expensa == 'Al día' %}
+      <span class="badge bg-success py-2 px-3 rounded-pill fs-6"><i class="bi bi-check-circle-fill me-1"></i> AL DÍA</span>
+    {% else %}
+      <span class="badge bg-danger py-2 px-3 rounded-pill fs-6"><i class="bi bi-exclamation-triangle-fill me-1"></i> DEUDOR</span>
+    {% endif %}
+  </div>
+
+  {% if stats.estado_expensa != 'Al día' %}
+    <div class="alert alert-danger shadow-sm mb-4" role="alert">
+      <div class="d-flex gap-2">
+        <i class="bi bi-exclamation-octagon-fill fs-4 text-danger"></i>
+        <div>
+          <h5 class="alert-heading fw-bold mb-1">Carga de Visitas Deshabilitada</h5>
+          <p class="mb-0 small">Actualmente no puede registrar nuevas visitas hasta regularizar el pago de expensas. La carga de nuevas visitas se encuentra deshabilitada hasta regularizar la situación y obtener la validación correspondiente.</p>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Stats Grid -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-4 col-xl-3">
+      <div class="stats-card success">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Pagos Aprobados</div>
+            <div class="card-value">{{ stats.pagos_aprobados }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-patch-check-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4 col-xl-3">
+      <div class="stats-card warning">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Pagos en Validación</div>
+            <div class="card-value">{{ stats.pagos_pendientes }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4 col-xl-3">
+      <div class="stats-card info">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="card-title">Próximo Período</div>
+            <div class="card-value" style="font-size: 1.25rem; line-height: 2.2rem;">{{ stats.proximo_periodo }}</div>
+          </div>
+          <div class="icon-box">
+            <i class="bi bi-calendar-check"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Último Pago Aprobado Card -->
+    <div class="col-md-6">
+      <div class="card shadow-sm border border-light-subtle h-100" style="background: var(--card-bg);">
+        <div class="card-header border-bottom border-light-subtle bg-transparent py-3">
+          <h5 class="fw-bold mb-0 text-success"><i class="bi bi-receipt-cutoff me-2"></i>Último Pago Validado</h5>
+        </div>
+        <div class="card-body">
+          {% if stats.ultimo_aprobado %}
+            <div class="mb-3">
+              <span class="text-muted small">Período:</span>
+              <span class="fw-semibold text-color d-block">
+                {% set meses = {1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio', 7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre'} %}
+                {{ meses[stats.ultimo_aprobado.mes_abonado] }} {{ stats.ultimo_aprobado.anio_abonado }}
+              </span>
+            </div>
+            <div class="mb-3">
+              <span class="text-muted small">Importe abonado:</span>
+              <span class="fw-semibold text-success d-block">$ {{ "{:,.2f}".format(stats.ultimo_aprobado.importe) }}</span>
+            </div>
+            <div class="mb-3">
+              <span class="text-muted small">Validado el:</span>
+              <span class="fw-semibold text-color d-block">{{ stats.ultimo_aprobado.fecha_validacion.strftime('%d/%m/%Y %H:%M') if stats.ultimo_aprobado.fecha_validacion else 'N/A' }}</span>
+            </div>
+            <div>
+              <a href="{{ url_for('routes.ver_comprobante', filename=stats.ultimo_aprobado.archivo) }}" class="btn btn-outline-success btn-sm w-100" target="_blank">
+                <i class="bi bi-file-earmark-arrow-down me-1"></i> Descargar Comprobante
+              </a>
+            </div>
+          {% else %}
+            <div class="text-center py-4">
+              <i class="bi bi-file-earmark-x fs-1 text-muted d-block mb-2"></i>
+              <span class="text-muted">No se registran pagos aprobados para este lote.</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="col-md-6">
+      <div class="card shadow-sm border border-light-subtle h-100" style="background: var(--card-bg);">
+        <div class="card-header border-bottom border-light-subtle bg-transparent py-3">
+          <h5 class="fw-bold mb-0 text-success"><i class="bi bi-lightning-fill me-2"></i>Acciones Rápidas</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-3">
+            <a href="{{ url_for('routes.comprobantes_cargar') }}" class="btn btn-success py-2 fw-semibold">
+              <i class="bi bi-cloud-upload-fill me-2"></i> Cargar Comprobante de Pago
+            </a>
+            
+            {% if stats.estado_expensa == 'Al día' %}
+              <a href="{{ url_for('routes.visitas_nueva') }}" class="btn btn-outline-success py-2 fw-semibold">
+                <i class="bi bi-person-plus-fill me-2"></i> Registrar Nueva Visita
+              </a>
+            {% else %}
+              <button class="btn btn-outline-secondary py-2 fw-semibold" disabled title="Acción deshabilitada por deuda">
+                <i class="bi bi-person-plus-fill me-2"></i> Registrar Nueva Visita (Bloqueado)
+              </button>
+            {% endif %}
+            
+            <a href="{{ url_for('routes.comprobantes_propietario') }}" class="btn btn-light border py-2 text-dark">
+              <i class="bi bi-clock-history me-2"></i> Historial de Expensas
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

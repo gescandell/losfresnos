@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Integrantes Lote {{ lote.numero_lote }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div class="d-flex align-items-center">
+      <a href="{{ url_for('routes.lotes_index') }}" class="btn btn-outline-success rounded-circle me-3" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h2 class="fw-bold mb-0">Integrantes del Lote {{ lote.numero_lote }}</h2>
+        <small class="text-muted">Propietario: {{ lote.propietario }}</small>
+      </div>
+    </div>
+    
+    <a href="{{ url_for('routes.integrantes_crear', lote_id=lote.id_lote) }}" class="btn btn-success rounded-pill fw-semibold">
+      <i class="bi bi-person-plus-fill me-1"></i> Agregar Integrante
+    </a>
+  </div>
+
+  <div class="table-responsive-custom">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Apellido</th>
+          <th>DNI</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in integrantes %}
+          <tr>
+            <td>{{ i.nombre }}</td>
+            <td>{{ i.apellido }}</td>
+            <td class="fw-bold">{{ i.dni }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('routes.integrantes_editar', id=i.id_integrante) }}" class="btn btn-outline-primary btn-sm me-1" title="Editar">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              <form action="{{ url_for('routes.integrantes_eliminar', id=i.id_integrante) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Está seguro de que desea eliminar a {{ i.nombre }} {{ i.apellido }} del Lote {{ lote.numero_lote }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4" class="text-center py-4 text-muted">No se registran otros integrantes cargados para este lote.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

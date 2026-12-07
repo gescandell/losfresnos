@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Lote{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('routes.lotes_index') }}" class="btn btn-outline-success rounded-circle me-3" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Editar Lote</h2>
+  </div>
+
+  <div class="form-card">
+    <div class="alert alert-info py-2 small mb-4" role="alert">
+      <i class="bi bi-info-circle-fill me-1"></i> Modificando Lote: <strong>{{ lote.numero_lote }}</strong>
+    </div>
+
+    <form method="POST" action="">
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        <label for="numero_lote" class="form-label small fw-semibold">Número de Lote</label>
+        {{ form.numero_lote(class="form-control", id="numero_lote") }}
+        {% for error in form.numero_lote.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        <label for="propietario" class="form-label small fw-semibold">Propietario Completo</label>
+        {{ form.propietario(class="form-control", id="propietario") }}
+        {% for error in form.propietario.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="mb-4">
+        <label for="estado_expensa" class="form-label small fw-semibold">Estado de Expensas</label>
+        {{ form.estado_expensa(class="form-select", id="estado_expensa") }}
+        {% for error in form.estado_expensa.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="d-grid gap-2">
+        {{ form.submit(class="btn btn-success py-2 fw-semibold") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Usuario{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('routes.usuarios_index') }}" class="btn btn-outline-success rounded-circle me-3" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Crear Nuevo Usuario</h2>
+  </div>
+
+  <div class="form-card">
+    <form method="POST" action="">
+      {{ form.hidden_tag() }}
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="nombre" class="form-label small fw-semibold">Nombre</label>
+          {{ form.nombre(class="form-control", id="nombre", placeholder="Nombre") }}
+          {% for error in form.nombre.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label for="apellido" class="form-label small fw-semibold">Apellido</label>
+          {{ form.apellido(class="form-control", id="apellido", placeholder="Apellido") }}
+          {% for error in form.apellido.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="usuario" class="form-label small fw-semibold">Nombre de Usuario (Username)</label>
+        {{ form.usuario(class="form-control", id="usuario", placeholder="Ej. jperez") }}
+        {% for error in form.usuario.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label small fw-semibold">Contraseña Inicial</label>
+        {{ form.password(class="form-control", id="password", placeholder="Ingrese una contraseña temporal (mínimo 6 caracteres)", required=True) }}
+        <small class="text-muted d-block mt-1">Campo obligatorio. El usuario estará obligado a cambiarla en su primer inicio de sesión.</small>
+        {% for error in form.password.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="rol" class="form-label small fw-semibold">Rol de Usuario</label>
+          {{ form.rol(class="form-select", id="rol") }}
+          {% for error in form.rol.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label for="lote_id" class="form-label small fw-semibold">Asociar Lote</label>
+          {{ form.lote_id(class="form-select", id="lote_id") }}
+          <small class="text-muted d-block mt-1">Requerido si el rol es 'Usuario del Lote'.</small>
+          {% for error in form.lote_id.errors %}
+            <span class="text-danger small">{{ error }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-4 form-check form-switch mt-2">
+        {{ form.activo(class="form-check-input", type="checkbox", role="switch", id="activo") }}
+        <label class="form-check-label small fw-semibold" for="activo">Usuario Activo</label>
+        {% for error in form.activo.errors %}
+          <span class="text-danger small">{{ error }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="d-grid gap-2">
+        {{ form.submit(class="btn btn-success py-2 fw-semibold") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

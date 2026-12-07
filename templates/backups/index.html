@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Respaldos de Información (Backups){% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Copias de Seguridad (Backups)</h2>
+    
+    <form action="{{ url_for('routes.backups_crear') }}" method="POST" onsubmit="return confirm('¿Desea generar una copia de seguridad manual de la base de datos actual?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <button type="submit" class="btn btn-success rounded-pill fw-semibold">
+        <i class="bi bi-database-fill-add me-1"></i> Generar Backup Manual
+      </button>
+    </form>
+  </div>
+
+  <div class="alert alert-warning shadow-sm mb-4" role="alert">
+    <div class="d-flex gap-2">
+      <i class="bi bi-exclamation-triangle-fill fs-4 text-warning"></i>
+      <div>
+        <h5 class="alert-heading fw-bold mb-1">Advertencia de Restauración</h5>
+        <p class="mb-0 small">Al restaurar una copia de seguridad, la base de datos actual será completamente reemplazada por el archivo seleccionado. Las conexiones activas serán reiniciadas y los cambios no guardados en el backup se perderán de manera permanente.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive-custom">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Fecha y Hora Generación</th>
+          <th>Usuario Responsable</th>
+          <th>Nombre del Archivo</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in backups %}
+          <tr>
+            <td class="fw-bold">{{ b.fecha_generacion.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+            <td>{{ b.usuario }}</td>
+            <td><code class="text-success">{{ b.archivo }}</code></td>
+            <td class="text-end">
+              <a href="{{ url_for('routes.backups_descargar', id=b.id_backup) }}" class="btn btn-outline-success btn-sm me-1" title="Descargar Backup">
+                <i class="bi bi-download"></i> Descargar
+              </a>
+              
+              <!-- Restore button triggers modal -->
+              <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#restoreModal{{ b.id_backup }}" title="Restaurar Base de Datos">
+                <i class="bi bi-arrow-counterclockwise"></i> Restaurar
+              </button>
+
+              <!-- RESTORE MODAL -->
+              <div class="modal fade" id="restoreModal{{ b.id_backup }}" tabindex="-1" aria-labelledby="restoreModalLabel{{ b.id_backup }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title fw-bold text-danger" id="restoreModalLabel{{ b.id_backup }}"><i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>¿Confirmar Restauración?</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form action="{{ url_for('routes.backups_restaurar', id=b.id_backup) }}" method="POST">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                      <div class="modal-body text-start">
+                        <p>Está a punto de restaurar el archivo de backup <strong>{{ b.archivo }}</strong>.</p>
+                        <p class="text-danger small fw-semibold">Esta acción sobrescribirá por completo todos los datos actuales y es irreversible. ¿Desea continuar?</p>
+                      </div>
+                      <div class="modal-footer border-top-0">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger px-4">Sí, Restaurar Todo</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4" class="text-center py-4 text-muted">No se registran copias de seguridad creadas en el sistema.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
